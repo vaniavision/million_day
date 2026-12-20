@@ -147,7 +147,7 @@ def scarica(anno, sessione):
         except requests.RequestException as e:
             print(f"  tentativo {tentativo + 1} fallito: {e}")
             time.sleep(10 * (tentativo + 1))
-    raise SystemExit(f"Impossibile scaricare l'anno {anno}")
+    return None
 
 
 def chiave(v):
@@ -184,7 +184,14 @@ def main():
     nuove = 0
     for anno in anni:
         print(f"Anno {anno}...")
-        est, errori = analizza_pagina(scarica(anno, sessione), anno)
+        html = scarica(anno, sessione)
+        if html is None:
+            if a.tutto or not esistenti:
+                raise SystemExit(f"Impossibile scaricare l'anno {anno}")
+            # sito momentaneamente irraggiungibile: riprova al prossimo giro, senza segnalare errori
+            print(f"::warning::Sito non raggiungibile per l'anno {anno}, riprovo al prossimo aggiornamento")
+            continue
+        est, errori = analizza_pagina(html, anno)
         print(f"  {len(est)} estrazioni lette, {len(errori)} righe non lette")
         for e in errori[:5]:
             print("  !", e)
