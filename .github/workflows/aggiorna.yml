@@ -1,0 +1,61 @@
+name: Aggiorna estrazioni
+
+on:
+  schedule:
+    # parte alle 23:30 UTC (00:30 in inverno, 01:30 in estate, ora italiana),
+    # poi aspetta fino a un orario casuale tra l'1 e le 5 del mattino
+    - cron: "30 23 * * *"
+  workflow_dispatch:
+    inputs:
+      tutto:
+        description: "Riscarica tutti gli anni dal 2018"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aggiorna
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Attesa fino a un orario casuale tra l'1 e le 5
+        if: github.event_name == 'schedule'
+        run: |
+          ora=$(TZ=Europe/Rome date +%s)
+          oggi=$(TZ=Europe/Rome date +%Y-%m-%d)
+          inizio=$(TZ=Europe/Rome date -d "$oggi 01:00" +%s)
+          fine=$(TZ=Europe/Rome date -d "$oggi 05:00" +%s)
+          [ "$ora" -gt "$inizio" ] && inizio=$ora
+          if [ "$fine" -le "$inizio" ]; then echo "Fuori finestra, procedo subito"; exit 0; fi
+          obiettivo=$((inizio + (RANDOM * 32768 + RANDOM) % (fine - inizio)))
+          echo "Aggiornamento previsto alle $(TZ=Europe/Rome date -d @$obiettivo +%H:%M) ora italiana"
+          sleep $((obiettivo - ora))
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4
+      - name: Scarica le estrazioni
+        run: |
+          if [ "${{ inputs.tutto }}" = "true" ]; then
+            python aggiorna.py --tutto
+          else
+            python aggiorna.py
+          fi
+      - name: Salva se ci sono novità
+        run: |
+          git config user.name "aggiornamento-automatico"
+          git config user.email "actions@users.noreply.github.com"
+          git add estrazioni.json
+          if git diff --cached --quiet; then
+            echo "Nessuna novità"
+          else
+            git commit -m "Nuove estrazioni"
+            git push
+          fi
