@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MillionDay Cinquine</title>
+<meta name="theme-color" content="#14213d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f6f3ec; --card: #fffdf8; --ink: #14213d; --muted: #6b7280; --line: #e7e1d4;
+    --accent: #e4572e; --gold: #f2b134; --ok: #2a9d8f; --ball: #14213d; --ball-ink: #fff;
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1424; --card: #172036; --ink: #eef1f7; --muted: #98a2b8; --line: #263150;
+      --ball: #f2b134; --ball-ink: #14213d; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: calc(18px + env(safe-area-inset-top)) 20px 8px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  main { padding: 8px 16px calc(96px + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; }
+  section { display: none; } section.on { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; margin: 12px 0; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .balls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .b { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--ball); color: var(--ball-ink); font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .b.sm { width: 32px; height: 32px; font-size: 14px; }
+  .b.x { background: transparent; color: var(--ink); border: 2px solid var(--gold); }
+  .b.hit { background: var(--ok); color: #fff; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; }
+  .tag { padding: 3px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); }
+  .tag.good { color: var(--ok); border-color: var(--ok); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  button { font: inherit; border: 0; border-radius: 12px; padding: 12px 16px; cursor: pointer; }
+  .primary { background: var(--accent); color: #fff; font-weight: 700; width: 100%; font-size: 17px; padding: 15px; }
+  .ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 8px 12px; font-size: 14px; }
+  .seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+  .seg button { flex: 1; background: transparent; color: var(--ink); padding: 8px 0; font-size: 15px; }
+  .seg button.on { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 700; }
+  label.lbl { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--card);
+    border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  nav button { flex: 1; background: transparent; color: var(--muted); padding: 8px 0; font-size: 12px; display: grid; gap: 2px; justify-items: center; }
+  nav button svg { width: 24px; height: 24px; }
+  nav button.on { color: var(--accent); font-weight: 700; }
+  .draw { padding: 12px 0; border-top: 1px solid var(--line); }
+  .draw:first-of-type { border-top: 0; padding-top: 0; }
+  .meta { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+  .cell { border-radius: 10px; padding: 6px 2px; text-align: center; font-variant-numeric: tabular-nums; }
+  .cell b { display: block; font-size: 17px; }
+  .cell small { font-size: 11px; opacity: .85; }
+  .note { font-size: 12px; color: var(--muted); text-align: center; margin: 18px 8px 0; }
+  .empty { color: var(--muted); text-align: center; padding: 20px 0; }
+  input[type=date], input[type=number] { font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); width: 100%; }
+  .nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .nums input { text-align: center; font-size: 20px; font-weight: 700; padding: 10px 0; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 15px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+  table.bt { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.bt th, table.bt td { padding: 7px 4px; text-align: right; border-top: 1px solid var(--line); }
+  table.bt th:first-child, table.bt td:first-child { text-align: left; }
+  table.bt th { color: var(--muted); font-weight: 600; border-top: 0; }
+  table.bt tr.caso td { color: var(--muted); font-style: italic; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 12px; }
+  .bar div { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+  .esito { font-size: 15px; line-height: 1.5; margin-top: 12px; }
+  .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0;
+    transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Million<span>Day</span> Cinquine</h1>
+  <div class="sub" id="stato">Caricamento estrazioni…</div>
+</header>
+
+<main>
+  <!-- GENERA -->
+  <section id="s-genera" class="on">
+    <div class="card">
+      <h2>Quante cinquine</h2>
+      <div class="seg" id="quante"></div>
+      <label class="lbl">Frequenze calcolate sulle ultime</label>
+      <div class="seg" id="finestra"></div>
+      <div style="height:14px"></div>
+      <button class="primary" id="btn-genera">Genera cinquine</button>
+    </div>
+    <div id="risultati"></div>
+  </section>
+
+  <!-- ULTIME -->
+  <section id="s-ultime">
+    <div class="card">
+      <h2>Cerca una data</h2>
+      <input type="date" id="cerca-data">
+    </div>
+    <div class="card" id="lista-ultime"></div>
+  </section>
+
+  <!-- STATISTICHE -->
+  <section id="s-stats">
+    <div class="card">
+      <div class="seg" id="tipo-stat"></div>
+      <label class="lbl" id="desc-stat"></label>
+      <div class="grid" id="griglia"></div>
+    </div>
+  </section>
+
+  <!-- PROVA -->
+  <section id="s-prova">
+    <div class="card">
+      <h2>Banco di prova</h2>
+      <div class="meta">Gioca ogni criterio sulle estrazioni passate, usando solo i dati disponibili prima di ciascuna, e confronta il risultato con il puro caso.</div>
+      <label class="lbl">Estrazioni da provare</label>
+      <div class="seg" id="bt-quante"></div>
+      <label class="lbl">Cinquine per ogni estrazione</label>
+      <div class="seg" id="bt-per"></div>
+      <div style="height:14px"></div>
+      <button class="primary" id="btn-prova">Avvia la prova</button>
+      <div class="bar" id="bt-bar" hidden><div></div></div>
+    </div>
+    <div id="bt-esito"></div>
+  </section>
+
+  <!-- SCHEDINE -->
+  <section id="s-salvate">
+    <div class="card">
+      <h2>Verifica una schedina</h2>
+      <div class="nums" id="ver-num">
+        <input type="number" inputmode="numeric" min="1" max="55"><input type="number" inputmode="numeric" min="1" max="55"><input type="number" inputmode="numeric" min="1" max="55"><input type="number" inputmode="numeric" min="1" max="55"><input type="number" inputmode="numeric" min="1" max="55">
+      </div>
+      <label class="lbl">Giocata a partire dal</label>
+      <input type="date" id="ver-data">
+      <label class="check"><input type="checkbox" id="ver-extra"> Con Extra MillionDay</label>
+      <div style="height:14px"></div>
+      <div class="row" style="gap:8px">
+        <button class="primary" id="btn-verifica" style="flex:2">Verifica</button>
+        <button class="ghost" id="btn-salva-ver" style="flex:1;padding:15px 0">Salva</button>
+      </div>
+      <div id="ver-esito"></div>
+    </div>
+    <div id="lista-salvate"></div>
+  </section>
+
+  <p class="note">Ogni estrazione è casuale e indipendente: nessun criterio aumenta le probabilità di vincita. Gioca solo per divertimento e con moderazione. Dati: milliondaylotto.it</p>
+</main>
+
+<nav id="nav">
+  <button data-s="genera" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg>Genera</button>
+  <button data-s="ultime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Estrazioni</button>
+  <button data-s="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Statistiche</button>
+  <button data-s="prova"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Prova</button>
+  <button data-s="salvate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Schedine</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const MAX = 55;
+let DATI = [];            // estrazioni in ordine cronologico
+let USCITE = new Set();   // tutte le cinquine già uscite (principali ed Extra)
+let impost = { quante: 3, finestra: 500, stat: "freq" };
+let ultimiGenerati = [];
+
+const $ = s => document.querySelector(s);
+const chiaveC = arr => [...arr].sort((a, b) => a - b).join("-");
+const fmtData = iso => new Date(iso + "T12:00:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+
+// ---------- memoria locale (può non essere disponibile) ----------
+function leggi(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } }
+function scrivi(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+impost = Object.assign(impost, leggi("impost", {}));
+
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 1800); }
+
+// ---------- dati ----------
+async function carica() {
+  try {
+    const r = await fetch("estrazioni.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    DATI = j.estrazioni || [];
+    USCITE = new Set();
+    for (const e of DATI) { USCITE.add(chiaveC(e.n)); if (e.x) USCITE.add(chiaveC(e.x)); }
+    const u = DATI[DATI.length - 1];
+    $("#stato").textContent = DATI.length
+      ? `${DATI.length.toLocaleString("it-IT")} estrazioni · ultima ${fmtData(u.d)} ${u.t}`
+      : "Archivio vuoto: avvia l'aggiornamento su GitHub";
+  } catch (e) {
+    $("#stato").textContent = "Estrazioni non disponibili: avvia l'aggiornamento su GitHub";
+  }
+  disegnaUltime(); disegnaStat(); disegnaSalvate();
+}
+
+// ---------- statistiche ----------
+function statistiche(finestra) {
+  const campione = finestra ? DATI.slice(-finestra) : DATI;
+  const freq = Array(MAX + 1).fill(0), rit = Array(MAX + 1).fill(DATI.length);
+  for (const e of campione) for (const n of e.n) freq[n]++;
+  for (let i = DATI.length - 1; i >= 0; i--) {
+    const k = DATI.length - 1 - i;
+    for (const n of DATI[i].n) if (rit[n] === DATI.length) rit[n] = k;
+  }
+  return { freq, rit, campione: campione.length };
+}
+
+function intervalloSomme() {
+  const somme = DATI.slice(-2000).map(e => e.n.reduce((a, b) => a + b, 0)).sort((a, b) => a - b);
+  if (somme.length < 50) return [90, 190];
+  return [somme[Math.floor(somme.length * 0.2)], somme[Math.floor(somme.length * 0.8)]];
+}
+
+// ---------- generatore "mix bilanciato" ----------
+function pescaPesata(pesi, k) {
+  const scelti = [], p = pesi.slice();
+  while (scelti.length < k) {
+    let tot = 0; for (let i = 1; i <= MAX; i++) tot += p[i];
+    let r = Math.random() * tot;
+    for (let i = 1; i <= MAX; i++) { r -= p[i]; if (r <= 0) { scelti.push(i); p[i] = 0; break; } }
+  }
+  return scelti.sort((a, b) => a - b);
+}
+
+function genera(quante, finestra) {
+  const { freq, rit } = statistiche(finestra);
+  return generaDa(freq, rit, intervalloSomme(), USCITE, quante);
+}
+
+function generaDa(freq, rit, [sMin, sMax], escluse, quante) {
+  const fMax = Math.max(1, ...freq.slice(1)), rMax = Math.max(1, ...rit.slice(1));
+  // peso misto: un po' di frequenza, un po' di ritardo, molta casualità
+  const pesi = [0];
+  for (let i = 1; i <= MAX; i++) pesi.push(1 + 0.6 * (freq[i] / fMax) + 0.4 * (rit[i] / rMax));
+  const out = [], viste = new Set();
+  let tentativi = 0;
+  while (out.length < quante && tentativi < 20000) {
+    tentativi++;
+    const c = pescaPesata(pesi, 5);
+    const pari = c.filter(n => n % 2 === 0).length;
+    const bassi = c.filter(n => n <= 27).length;
+    const somma = c.reduce((a, b) => a + b, 0);
+    let consec = 0; for (let i = 1; i < 5; i++) if (c[i] === c[i - 1] + 1) consec++;
+    const k = chiaveC(c);
+    if (pari < 2 || pari > 3 || bassi < 2 || bassi > 3) continue;
+    if (somma < sMin || somma > sMax || consec > 1) continue;
+    if (escluse.has(k) || viste.has(k)) continue;
+    viste.add(k);
+    out.push({ n: c, pari, bassi, somma, freq: c.map(n => freq[n]), rit: c.map(n => rit[n]) });
+  }
+  return out;
+}
+
+// ---------- banco di prova ----------
+const PREMI = { 2: 2, 3: 50, 4: 1000, 5: 1000000 };
+const STRATEGIE = [["mix", "Mix bilanciato"], ["freq", "Più frequenti"], ["rit", "Ritardatari"], ["caso", "Casuale"]];
+const comb = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
+const PROB = [0, 1, 2, 3, 4, 5].map(k => comb(5, k) * comb(MAX - 5, 5 - k) / comb(MAX, 5));
+const eur = v => v.toLocaleString("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+
+function pescaDa(lista, k) {
+  const a = lista.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, k).sort((x, y) => x - y);
+}
+function migliori(valori, k) {
+  return Array.from({ length: MAX }, (_, i) => i + 1)
+    .sort((a, b) => valori[b] - valori[a] || Math.random() - .5).slice(0, k);
+}
+
+let provaInCorso = false;
+function avviaProva() {
+  if (provaInCorso || DATI.length < 200) { if (DATI.length < 200) toast("Servono più estrazioni"); return; }
+  provaInCorso = true;
+  const N = DATI.length, prove = impost.btQuante ? Math.min(impost.btQuante, N - 100) : N - 100;
+  const per = impost.btPer, finestra = impost.finestra || Infinity, inizio = N - prove;
+  const freq = Array(MAX + 1).fill(0), ultima = Array(MAX + 1).fill(-1), escluse = new Set();
+  const aggiungi = i => {
+    const e = DATI[i];
+    for (const n of e.n) { freq[n]++; ultima[n] = i; }
+    if (i - finestra >= 0) for (const n of DATI[i - finestra].n) freq[n]--;
+    escluse.add(chiaveC(e.n)); if (e.x) escluse.add(chiaveC(e.x));
+  };
+  for (let i = 0; i < inizio; i++) aggiungi(i);
+  const somme = DATI.slice(Math.max(0, inizio - 2000), inizio).map(e => e.n.reduce((a, b) => a + b, 0)).sort((a, b) => a - b);
+  const range = [somme[Math.floor(somme.length * .2)], somme[Math.floor(somme.length * .8)]];
+  const ris = Object.fromEntries(STRATEGIE.map(([k]) => [k, { punti: [0, 0, 0, 0, 0, 0], giocate: 0, vinto: 0 }]));
+  const tutti = Array.from({ length: MAX }, (_, i) => i + 1);
+  const bar = $("#bt-bar"); bar.hidden = false; $("#btn-prova").disabled = true; $("#btn-prova").textContent = "Prova in corso…";
+  let i = inizio;
+  const passo = () => {
+    const fine = Math.min(N, i + 40);
+    for (; i < fine; i++) {
+      const rit = Array(MAX + 1).fill(0);
+      for (let n = 1; n <= MAX; n++) rit[n] = i - 1 - ultima[n];
+      const vere = new Set(DATI[i].n);
+      const giocate = {
+        mix: generaDa(freq, rit, range, escluse, per).map(c => c.n),
+        freq: Array.from({ length: per }, () => pescaDa(migliori(freq, 10), 5)),
+        rit: Array.from({ length: per }, () => pescaDa(migliori(rit, 10), 5)),
+        caso: Array.from({ length: per }, () => pescaDa(tutti, 5)),
+      };
+      for (const [k, lista] of Object.entries(giocate)) for (const c of lista) {
+        const p = c.filter(n => vere.has(n)).length;
+        ris[k].punti[p]++; ris[k].giocate++; ris[k].vinto += PREMI[p] || 0;
+      }
+      aggiungi(i);
+    }
+    bar.firstElementChild.style.width = Math.round((i - inizio) / prove * 100) + "%";
+    if (i < N) setTimeout(passo, 0);
+    else { provaInCorso = false; bar.hidden = true; $("#btn-prova").disabled = false; $("#btn-prova").textContent = "Avvia la prova"; mostraProva(ris, prove, per); }
+  };
+  passo();
+}
+
+function mostraProva(ris, prove, per) {
+  const giocate = prove * per;
+  const atteso = PROB.map(p => p * giocate);
+  const resaCaso = PROB.reduce((a, p, k) => a + p * (PREMI[k] || 0), 0);
+  const riga = (nome, r, cls = "") => `<tr class="${cls}"><td>${nome}</td><td>${fmt(r.punti[2])}</td><td>${fmt(r.punti[3])}</td><td>${fmt(r.punti[4])}</td><td>${fmt(r.punti[5])}</td><td>${r.vinto == null ? "–" : eur(r.vinto)}</td></tr>`;
+  const fmt = v => v >= 100 || Number.isInteger(v) ? Math.round(v).toLocaleString("it-IT") : v.toLocaleString("it-IT", { maximumFractionDigits: 2 });
+  const migliore = STRATEGIE.reduce((a, [k]) => ris[k].punti[3] + ris[k].punti[4] * 20 > ris[a].punti[3] + ris[a].punti[4] * 20 ? k : a, "mix");
+  $("#bt-esito").innerHTML = `<div class="card">
+    <h2>Risultato su ${prove.toLocaleString("it-IT")} estrazioni</h2>
+    <div class="meta">${giocate.toLocaleString("it-IT")} giocate per criterio · spesa ${eur(giocate)} ciascuno</div>
+    <table class="bt"><tr><th>Criterio</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Vinto</th></tr>
+      ${STRATEGIE.map(([k, nome]) => riga(nome, ris[k])).join("")}
+      ${riga("Atteso dal caso", { punti: atteso, vinto: giocate * resaCaso }, "caso")}
+    </table>
+    <div class="esito">Le colonne 2, 3, 4 e 5 contano le giocate che hanno indovinato quel numero di numeri.
+      In media il puro caso restituisce circa <b>${Math.round(resaCaso * 100)} centesimi per ogni euro</b> giocato.
+      Le differenze tra i criteri sono dovute alla fortuna: ripeti la prova e vedrai cambiare l'ordine${migliore !== "caso" ? `, anche se stavolta "${STRATEGIE.find(s => s[0] === migliore)[1]}" sembra in testa` : ""}.</div>
+  </div>`;
+}
+
+function disegnaRisultati() {
+  const box = $("#risultati");
+  if (!ultimiGenerati.length) { box.innerHTML = ""; return; }
+  box.innerHTML = ultimiGenerati.map((c, i) => `
+    <div class="card">
+      <div class="row"><h2 style="margin:0">Cinquina ${i + 1}</h2>
+        <button class="ghost" data-salva="${i}">Salva</button></div>
+      <div style="height:10px"></div>
+      <div class="balls">${c.n.map(n => `<div class="b">${n}</div>`).join("")}</div>
+      <div class="tags">
+        <span class="tag">${c.pari} pari · ${5 - c.pari} dispari</span>
+        <span class="tag">${c.bassi} bassi · ${5 - c.bassi} alti</span>
+        <span class="tag">somma ${c.somma}</span>
+        <span class="tag good">${DATI.length ? "mai uscita" : "archivio non caricato"}</span>
+      </div>
+    </div>`).join("");
+}
+
+// ---------- estrazioni ----------
+function htmlEstrazione(e, evidenzia) {
+  const h = new Set(evidenzia || []);
+  return `<div class="draw">
+    <div class="meta">${fmtData(e.d)} · ${e.t || ""}${e.c ? " · concorso " + e.c : ""}</div>
+    <div class="balls">${e.n.map(n => `<div class="b sm ${h.has(n) ? "hit" : ""}">${n}</div>`).join("")}</div>
+    ${e.x ? `<div class="balls" style="margin-top:6px">${e.x.map(n => `<div class="b sm x ${h.has(n) ? "hit" : ""}">${n}</div>`).join("")}</div>` : ""}
+  </div>`;
+}
+
+function disegnaUltime() {
+  const data = $("#cerca-data").value;
+  const box = $("#lista-ultime");
+  let lista = data ? DATI.filter(e => e.d === data) : DATI.slice(-20);
+  lista = lista.slice().reverse();
+  box.innerHTML = `<h2>${data ? "Estrazioni del giorno" : "Ultime estrazioni"}</h2>` +
+    (lista.length ? lista.map(e => htmlEstrazione(e)).join("") : `<div class="empty">Nessuna estrazione</div>`) +
+    `<div class="meta" style="margin-top:10px">Cerchi pieni: numeri estratti · cerchi gialli: Extra MillionDay</div>`;
+}
+
+// ---------- statistiche ----------
+function disegnaStat() {
+  const { freq, rit, campione } = statistiche(impost.finestra);
+  const valori = impost.stat === "freq" ? freq : rit;
+  const max = Math.max(1, ...valori.slice(1)), min = Math.min(...valori.slice(1));
+  $("#desc-stat").textContent = impost.stat === "freq"
+    ? `Quante volte è uscito ogni numero nelle ultime ${campione.toLocaleString("it-IT")} estrazioni`
+    : "Da quante estrazioni ogni numero non esce";
+  $("#griglia").innerHTML = Array.from({ length: MAX }, (_, i) => {
+    const n = i + 1, v = valori[n], t = (v - min) / Math.max(1, max - min);
+    const bg = `color-mix(in srgb, var(--accent) ${Math.round(10 + t * 75)}%, var(--card))`;
+    return `<div class="cell" style="background:${bg};color:${t > .7 ? "#fff" : "var(--ink)"}"><b>${n}</b><small>${DATI.length ? v : "–"}</small></div>`;
+  }).join("");
+}
+
+// ---------- salvate ----------
+function disegnaSalvate() {
+  const salvate = leggi("salvate", []);
+  const box = $("#lista-salvate");
+  if (!salvate.length) { box.innerHTML = `<div class="card empty">Le cinquine che salvi compaiono qui, con la verifica automatica sulle estrazioni successive.</div>`; return; }
+  box.innerHTML = salvate.slice().reverse().map((s, ri) => {
+    const idx = salvate.length - 1 - ri;
+    const dopo = DATI.filter(e => e.d > s.data || (e.d === s.data && (e.t || "") >= (s.ora || "")));
+    let migliore = null, punti = -1;
+    for (const e of dopo) {
+      const p = s.n.filter(n => e.n.includes(n)).length;
+      if (p > punti) { punti = p; migliore = e; }
+    }
+    const ultima = dopo[dopo.length - 1];
+    const puntiX = s.extra ? Math.max(0, ...dopo.filter(e => e.x).map(e => s.n.filter(n => e.x.includes(n)).length)) : null;
+    return `<div class="card">
+      <div class="row"><div class="meta" style="margin:0">Salvata il ${fmtData(s.data)}</div>
+        <button class="ghost" data-elimina="${idx}">Elimina</button></div>
+      <div style="height:8px"></div>
+      <div class="balls">${s.n.map(n => `<div class="b">${n}</div>`).join("")}</div>
+      ${dopo.length ? `
+        <div class="tags"><span class="tag ${punti >= 2 ? "good" : ""}">${dopo.length} estrazioni controllate · miglior risultato: ${punti} ${punti === 1 ? "numero" : "numeri"}${puntiX != null ? ` · Extra ${puntiX}` : ""}</span></div>
+        <div style="margin-top:8px">${htmlEstrazione(punti > 0 ? migliore : ultima, s.n)}</div>` :
+        `<div class="tags"><span class="tag">In attesa della prossima estrazione</span></div>`}
+    </div>`;
+  }).join("");
+}
+
+function numeriVerifica() {
+  const v = [...document.querySelectorAll("#ver-num input")].map(i => parseInt(i.value, 10));
+  if (v.some(n => !(n >= 1 && n <= MAX))) { toast("Inserisci 5 numeri da 1 a 55"); return null; }
+  if (new Set(v).size !== 5) { toast("I numeri devono essere diversi"); return null; }
+  return v.sort((a, b) => a - b);
+}
+
+function verifica() {
+  const n = numeriVerifica(); if (!n) return;
+  const dal = $("#ver-data").value || oraAdesso().data, extra = $("#ver-extra").checked;
+  const lista = DATI.filter(e => e.d >= dal);
+  const box = $("#ver-esito");
+  if (!lista.length) { box.innerHTML = `<div class="esito">Nessuna estrazione dal ${fmtData(dal)} nell'archivio. L'app si aggiorna ogni notte.</div>`; return; }
+  const esiti = lista.map(e => ({ e, p: n.filter(x => e.n.includes(x)).length, px: extra && e.x ? n.filter(x => e.x.includes(x)).length : 0 }));
+  const vincenti = esiti.filter(r => r.p >= 2 || r.px >= 2).reverse();
+  const max = Math.max(...esiti.map(r => r.p)), maxX = Math.max(...esiti.map(r => r.px));
+  box.innerHTML = `<div class="esito">${lista.length} estrazioni controllate. Miglior risultato: <b>${max} ${max === 1 ? "numero" : "numeri"}</b>${extra ? `, Extra <b>${maxX}</b>` : ""}.
+    ${vincenti.length ? `Le estrazioni con almeno 2 numeri indovinati sono ${vincenti.length}: controlla gli importi in ricevitoria o sull'app ufficiale.` : "Nessuna estrazione con almeno 2 numeri indovinati."}</div>
+    ${(vincenti.length ? vincenti.slice(0, 20) : esiti.slice(-3).reverse()).map(r => htmlEstrazione(r.e, n)).join("")}`;
+}
+
+function oraAdesso() {
+  const d = new Date();
+  const p = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(d);
+  return { data: p.slice(0, 10), ora: p.slice(11, 16) };
+}
+
+// ---------- interfaccia ----------
+function segmento(sel, opzioni, chiave, dopo) {
+  const el = $(sel);
+  el.innerHTML = opzioni.map(([v, t]) => `<button data-v="${v}" class="${impost[chiave] == v ? "on" : ""}">${t}</button>`).join("");
+  el.onclick = ev => {
+    const b = ev.target.closest("button"); if (!b) return;
+    impost[chiave] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v;
+    scrivi("impost", impost);
+    el.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    dopo && dopo();
+  };
+}
+segmento("#quante", [[1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"]], "quante");
+segmento("#finestra", [[100, "100"], [500, "500"], [2000, "2000"], [0, "Tutte"]], "finestra", disegnaStat);
+segmento("#tipo-stat", [["freq", "Frequenza"], ["rit", "Ritardo"]], "stat", disegnaStat);
+
+$("#btn-genera").onclick = () => {
+  ultimiGenerati = genera(impost.quante, impost.finestra);
+  disegnaRisultati();
+  if (!ultimiGenerati.length) toast("Riprova");
+};
+$("#risultati").onclick = ev => {
+  const b = ev.target.closest("[data-salva]"); if (!b) return;
+  const c = ultimiGenerati[+b.dataset.salva];
+  const salvate = leggi("salvate", []);
+  salvate.push({ n: c.n, ...oraAdesso() });
+  toast(scrivi("salvate", salvate) ? "Cinquina salvata" : "Impossibile salvare su questo dispositivo");
+  b.textContent = "Salvata"; b.disabled = true;
+  disegnaSalvate();
+};
+$("#lista-salvate").onclick = ev => {
+  const b = ev.target.closest("[data-elimina]"); if (!b) return;
+  const salvate = leggi("salvate", []); salvate.splice(+b.dataset.elimina, 1);
+  scrivi("salvate", salvate); disegnaSalvate();
+};
+$("#cerca-data").onchange = disegnaUltime;
+impost.btQuante ??= 1000; impost.btPer ??= 5;
+segmento("#bt-quante", [[500, "500"], [1000, "1000"], [2000, "2000"], [0, "Tutte"]], "btQuante");
+segmento("#bt-per", [[1, "1"], [5, "5"], [10, "10"]], "btPer");
+$("#btn-prova").onclick = avviaProva;
+$("#ver-data").value = oraAdesso().data;
+$("#btn-verifica").onclick = verifica;
+$("#btn-salva-ver").onclick = () => {
+  const n = numeriVerifica(); if (!n) return;
+  const salvate = leggi("salvate", []);
+  const dal = $("#ver-data").value || oraAdesso().data;
+  salvate.push({ n, data: dal, ora: "00:00", extra: $("#ver-extra").checked });
+  toast(scrivi("salvate", salvate) ? "Schedina salvata" : "Impossibile salvare su questo dispositivo");
+  disegnaSalvate();
+};
+$("#nav").onclick = ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "s-" + b.dataset.s));
+  window.scrollTo(0, 0);
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden) carica(); });
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+carica();
+</script>
+</body>
+</html>
